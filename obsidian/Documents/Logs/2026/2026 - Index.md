@@ -92,5 +92,13 @@ prev: [[2025 - Index]]
 ## Nov
 
 - Learnings
+	- 跨链套利
+- Vibe ideas
+	- naiwa-rs
+	- portifolio analysis TUI
+	- 全形式证明的 local lsm engine
+	- 全形式证明的 gvisor 同类
+- Readings
+	- [[Idris2 - theorems]]
 - Writings
 	- [[Reproducing Strata in Rust]]

@@ -10,5 +10,6 @@
   "enabledCssSnippets": [
     "image-background",
     "custom"
-  ]
+  ],
+  "showRibbon": true
 }
