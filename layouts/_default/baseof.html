@@ -4,163 +4,212 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    {{ with .Site.Home.OutputFormats.Get "RSS" }}
+    <link rel="alternate" type="application/rss+xml" title="{{ $.Site.Title }}" href="{{ .RelPermalink }}" />
+    {{ end }}
     {{ partial "social-meta.html" . }}
     {{ partial "lang-redirect.html" . }}
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=Source+Serif+Pro:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
       rel="stylesheet"
     />
 
     <style>
+      :root {
+        --bg: #ffffff;
+        --code-bg: #f6f9fe;
+        --border: rgba(26, 77, 173, 0.12);
+        --border-subtle: rgba(26, 77, 173, 0.07);
+        --ink: #13233b;
+        --ink-body: #233349;
+        --ink-muted: #667a96;
+        --blue: #1a4fd6;
+        --blue-hover: #0f38a3;
+
+        --font-serif: "Newsreader", "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+        --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+        --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+        --measure: 700px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        background-color: var(--bg);
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+      }
+
       body {
         margin: 0;
         padding: 0;
-        font-family: "Lora", "Source Serif Pro", Georgia, serif;
-        font-size: 18px;
-        line-height: 1.76;
-        color: #2c2d33;
-        background-color: #ffffff;
+        min-height: 100vh;
+        font-family: var(--font-serif);
+        font-size: 18.5px;
+        line-height: 1.8;
+        color: var(--ink-body);
+        background: var(--bg);
         font-weight: 400;
         -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      html:lang(zh) body {
+        line-height: 1.88;
+        letter-spacing: 0.01em;
+      }
+
+      /* ── Layout Shell ── */
+      .site-header,
+      .site-main {
+        width: 100%;
+      }
+
+      .site-header-inner,
+      .container {
+        max-width: var(--measure);
+        margin: 0 auto;
+        padding-left: 26px;
+        padding-right: 26px;
+      }
+
+      .site-header-inner {
+        padding-top: 44px;
+        padding-bottom: 12px;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .site-brand {
+        font-family: var(--font-serif);
+        font-size: 20px;
+        font-weight: 500;
+        color: var(--ink);
+        text-decoration: none;
+      }
+
+      .site-brand:hover {
+        color: var(--blue);
+        text-decoration: none;
+      }
+
+      .site-nav {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 18px;
+        font-family: var(--font-sans);
+        font-size: 13.5px;
+      }
+
+      .site-nav a {
+        color: var(--ink-muted);
+        text-decoration: none;
+      }
+
+      .site-nav a:hover,
+      .site-nav a.is-active {
+        color: var(--blue);
+        text-decoration: none;
       }
 
       .container {
-        max-width: 720px;
-        margin: 60px auto;
-        padding: 60px 48px;
+        padding-top: 32px;
+        padding-bottom: 96px;
+      }
+
+      /* ── Base Typography ── */
+      h1, h2, h3, h4 {
+        font-family: var(--font-serif);
+        color: var(--ink);
+        font-weight: 500;
       }
 
       h1 {
-        font-family: "Source Serif Pro", serif;
-        font-size: 31px;
-        font-weight: 500;
-        margin: 0 0 32px 0;
-        color: #292a30;
+        font-size: 32px;
+        line-height: 1.26;
+        letter-spacing: -0.018em;
+        margin: 0 0 18px 0;
+      }
+
+      h2 {
+        font-size: 25px;
+        line-height: 1.32;
+        letter-spacing: -0.012em;
+        margin: 48px 0 16px 0;
+      }
+
+      h3 {
+        font-size: 20.5px;
+        line-height: 1.38;
+        margin: 34px 0 12px 0;
+      }
+
+      h4 {
+        font-size: 18px;
+        line-height: 1.45;
+        font-weight: 600;
+        margin: 26px 0 10px 0;
       }
 
       p {
-        margin: 0 0 20px 0;
-        line-height: 1.75;
+        margin: 0 0 1.35em 0;
       }
 
       a {
-        color: #0000ff;
+        color: var(--blue);
         text-decoration: none;
       }
 
       a:hover {
-        color: #ff0000;
+        color: var(--blue-hover);
         text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-thickness: 1px;
       }
 
-      a:visited {
-        color: #800080;
+      hr {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 38px 0;
       }
 
-      .section {
-        margin-bottom: 40px;
+      blockquote {
+        margin: 18px 0;
+        padding: 2px 0 2px 16px;
+        border-left: 2px solid var(--blue);
+        color: var(--ink-muted);
       }
 
-      .works-title {
-        font-family: "Lora", serif;
-        font-weight: 500;
-        font-variant: small-caps;
-        letter-spacing: 0.08em;
-        margin-bottom: 18px;
-        color: #41424a;
-        font-size: 0.9em;
+      blockquote p:last-child {
+        margin-bottom: 0;
       }
 
-      .work-item {
-        margin-bottom: 14px;
-        line-height: 1.68;
-      }
-
-      .work-link {
-        display: block;
-        text-decoration: none;
-        font-weight: 400;
-        transition: color 0.2s ease;
-      }
-
-      .work-link:hover {
-      }
-
-      .work-title {
-        font-weight: 400;
-        letter-spacing: 0.015em;
-      }
-
-      .publication {
-        color: #5a6fa3;
-      }
-
-      .year {
-        color: #9b9ca0;
-      }
-
-      .description {
-        color: #8b8c90;
-        font-style: italic;
-        margin-top: 4px;
-      }
-
-      .contact {
-        margin-top: 50px;
-        padding-top: 30px;
-        border-top: 1px solid #e5e5e5;
-      }
-
-      .footer-image {
-        margin-top: 30px;
-        text-align: left;
-      }
-
-      .footer-image img {
-        width: 60px;
-        height: auto;
-        opacity: 0.7;
-      }
-
-      @media (max-width: 768px) {
-        .container {
-          margin: 30px auto;
-          padding: 36px 20px;
-          border-radius: 10px;
-          box-shadow: 0 16px 32px rgba(33, 30, 24, 0.08);
-        }
-
-        h1 {
-          font-size: 24px;
-        }
-
-        body {
-          font-size: 16px;
-        }
-      }
-
+      /* ── Code ── */
       pre {
-        padding: 18px;
-        border: 1px solid #d4d6d9;
-        border-radius: 4px;
+        padding: 14px 16px;
+        background: var(--code-bg) !important;
+        border: 1px solid var(--border);
+        border-radius: 6px;
         overflow-x: auto;
-        margin: 20px 0;
-        scrollbar-width: none;
-      }
-
-      pre::-webkit-scrollbar {
-        display: none;
+        margin: 18px 0;
+        scrollbar-width: thin;
+        scrollbar-color: var(--border) transparent;
       }
 
       code {
-        font-family:
-          "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo,
-          monospace;
-        font-size: 14px;
-        line-height: 1.55;
+        font-family: var(--font-mono);
+        font-size: 13.5px;
+        line-height: 1.54;
         font-weight: 400;
       }
 
@@ -170,21 +219,77 @@
         word-wrap: normal !important;
         word-break: normal;
         overflow-x: auto;
+        background: transparent !important;
+        border: none;
+        padding: 0;
       }
 
       p code,
       li code,
       h1 code,
       h2 code,
-      h3 code {
-        padding: 3px 5px;
-        border: 1px solid #d4d6d9;
-        border-radius: 3px;
-        font-size: 0.9em;
+      h3 code,
+      td code {
+        padding: 1px 5px;
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        font-size: 0.85em;
+        color: var(--ink);
         white-space: pre-wrap;
         word-wrap: break-word;
       }
 
+      /* ── Tables & Lists ── */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 18px 0;
+        font-family: var(--font-sans);
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      th,
+      td {
+        padding: 7px 10px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+      }
+
+      th {
+        font-weight: 500;
+        color: var(--ink);
+      }
+
+      .post-content ul,
+      .post-content ol {
+        margin: 0 0 1em 1.4em;
+        padding: 0;
+      }
+
+      .post-content ul ul,
+      .post-content ul ol,
+      .post-content ol ul,
+      .post-content ol ol {
+        margin-top: 0.35em;
+        margin-bottom: 0.35em;
+      }
+
+      .post-content li {
+        margin-bottom: 0.32em;
+        padding-left: 0.15em;
+      }
+
+      .post-content li::marker {
+        color: var(--ink-muted);
+      }
+
+      .post-content li:last-child {
+        margin-bottom: 0;
+      }
+
+      /* ── MathJax ── */
       .post-content {
         overflow: visible;
       }
@@ -192,14 +297,12 @@
       .post-content mjx-container[display="true"] {
         display: block;
         text-align: center;
-        margin: 1em 0;
+        margin: 1.5em 0;
         overflow-x: auto;
         overflow-y: visible;
         max-width: 100%;
         width: 100%;
-        box-sizing: border-box;
-        padding-top: 1em;
-        padding-bottom: 1em;
+        padding: 0.5em 0;
         scrollbar-width: none;
       }
 
@@ -213,87 +316,120 @@
         white-space: normal;
       }
 
-      .post-content img {
-        display: block;
-        margin-left: auto;
-        margin-right: auto;
-        max-width: 100%;
-        height: auto;
-        border-radius: 4px;
+      /* ── Shared Post Rows ── */
+      .section-title {
+        font-family: var(--font-sans);
+        font-size: 12.5px;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--ink-muted);
+        margin: 0 0 18px 0;
       }
 
-      .post-content img + em {
-        display: block;
-        text-align: center;
-        font-size: 0.9em;
-        color: #777;
-        margin-top: -1em;
-        margin-bottom: 1.5em;
-      }
-
-      .section ul,
-      .section ol,
-      .post-content ul,
-      .post-content ol {
-        margin: 0 0 1.4em 1.8em;
+      .post-feed {
+        list-style: none;
+        margin: 0;
         padding: 0;
-        list-style-position: outside;
       }
 
-      .section ul ul,
-      .section ul ol,
-      .section ol ul,
-      .section ol ol,
-      .post-content ul ul,
-      .post-content ul ol,
-      .post-content ol ul,
-      .post-content ol ol {
-        margin-top: 0.6em;
-        margin-bottom: 0.6em;
+      .post-row {
+        margin: 0 0 12px 0;
       }
 
-      .section li,
-      .post-content li {
-        margin-bottom: 0.45em;
-      }
-
-      .section li:last-child,
-      .post-content li:last-child {
+      .post-row:last-child {
         margin-bottom: 0;
       }
 
-      .language-footer {
-        margin: 50px auto 30px;
-        text-align: center;
-        font-size: 0.9rem;
-        color: #8b8c90;
+      .post-row-link {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 20px;
+        color: var(--ink);
+        text-decoration: none;
       }
 
+      .post-row-link:hover {
+        color: var(--blue);
+        text-decoration: none;
+      }
+
+      .post-row-title {
+        font-size: 18px;
+        line-height: 1.5;
+      }
+
+      .post-row-link:hover .post-row-title {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-thickness: 1px;
+      }
+
+      .post-row-date {
+        font-family: var(--font-sans);
+        font-size: 13px;
+        color: var(--ink-muted);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      /* ── Language Switcher ── */
       .language-switcher {
         display: inline-flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        align-items: center;
-        justify-content: center;
+        align-items: baseline;
+        gap: 6px;
+        font-family: var(--font-sans);
+        font-size: 13.5px;
       }
 
       .language-switcher a {
-        color: inherit;
+        color: var(--ink-muted);
         text-decoration: none;
-        font-weight: 500;
       }
 
       .language-switcher a:hover {
-        color: #5a6fa3;
+        color: var(--blue);
+        text-decoration: none;
       }
 
       .language-switcher .language-current {
-        font-weight: 500;
-        color: #2d2e32;
+        color: var(--ink);
       }
 
       .language-switcher-separator {
-        color: #c5c5c5;
+        color: rgba(26, 77, 173, 0.25);
+      }
+
+      @media (max-width: 640px) {
+        body {
+          font-size: 17px;
+        }
+
+        .site-header-inner,
+        .container {
+          padding-left: 20px;
+          padding-right: 20px;
+        }
+
+        .site-header-inner {
+          padding-top: 28px;
+        }
+
+        .container {
+          padding-top: 24px;
+          padding-bottom: 64px;
+        }
+
+        .post-row-link {
+          flex-direction: column;
+          gap: 2px;
+        }
+
+        .post-row-title {
+          font-size: 17px;
+        }
       }
     </style>
 
@@ -301,28 +437,29 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/viz.js/2.1.2/viz.js"></script>
   </head>
   <body>
-    <div class="container">{{ block "main" . }}{{ end }}</div>
-    {{ if gt (len .Site.Languages) 1 }} {{ $currentLang := .Site.Language.Lang
-    }} {{ $home := .Site.Home }}
-    <footer class="language-footer">
-      <nav class="language-switcher" aria-label="Language selector">
-        {{ range $index, $lang := .Site.Languages }} {{ if gt $index 0 }}
-        <span class="language-switcher-separator">·</span>
-        {{ end }} {{ if eq $lang.Lang $currentLang }}
-        <span class="language-current">{{ $lang.LanguageName }}</span>
-        {{ else }} {{ with (where $.Page.AllTranslations "Language.Lang"
-        $lang.Lang) }} {{ with (index . 0) }}
-        <a href="{{ .RelPermalink }}">{{ $lang.LanguageName }}</a>
-        {{ end }} {{ else }} {{ with (where $home.AllTranslations
-        "Language.Lang" $lang.Lang) }} {{ with (index . 0) }}
-        <a href="{{ .RelPermalink }}">{{ $lang.LanguageName }}</a>
-        {{ end }} {{ else }} {{ if eq $lang.Lang $home.Language.Lang }}
-        <a href="{{ $home.RelPermalink }}">{{ $lang.LanguageName }}</a>
-        {{ else }}
-        <a href="/{{ $lang.Lang }}/">{{ $lang.LanguageName }}</a>
-        {{ end }} {{ end }} {{ end }} {{ end }} {{ end }}
-      </nav>
-    </footer>
-    {{ end }} {{ partial "math.html" . }}
+    {{ $isZh := eq .Site.Language.Lang "zh" }}
+    {{ $archivePage := .Site.GetPage "archive" }}
+    {{ $archiveURL := cond (ne $archivePage nil) $archivePage.RelPermalink ("posts/" | relLangURL) }}
+
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a href="{{ .Site.Home.RelPermalink }}" class="site-brand">{{ .Site.Title }}</a>
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a
+            href="{{ $archiveURL }}"
+            class="{{ if or (eq .Layout "archive") (and .IsSection (eq .Section "posts")) }}is-active{{ end }}"
+          >{{ if $isZh }}归档{{ else }}Archive{{ end }}</a>
+          {{ if gt (len .Site.Languages) 1 }}
+            {{ partial "lang-switcher.html" . }}
+          {{ end }}
+        </nav>
+      </div>
+    </header>
+
+    <main class="site-main">
+      <div class="container">{{ block "main" . }}{{ end }}</div>
+    </main>
+
+    {{ partial "math.html" . }}
   </body>
 </html>

@@ -1,0 +1,31 @@
+{{- $currentLang := .Site.Language.Lang -}}
+{{- $home := .Site.Home -}}
+<div class="language-switcher" aria-label="Language selector">
+  {{- range $index, $lang := .Site.Languages -}}
+    {{- if gt $index 0 -}}
+      <span class="language-switcher-separator" aria-hidden="true">/</span>
+    {{- end -}}
+    {{- $label := cond (eq $lang.Lang "en") "EN" $lang.LanguageName -}}
+    {{- if eq $lang.Lang $currentLang -}}
+      <span class="language-current">{{ $label }}</span>
+    {{- else -}}
+      {{- with (where $.Page.AllTranslations "Language.Lang" $lang.Lang) -}}
+        {{- with (index . 0) -}}
+          <a href="{{ .RelPermalink }}" hreflang="{{ $lang.Lang }}">{{ $label }}</a>
+        {{- end -}}
+      {{- else -}}
+        {{- with (where $home.AllTranslations "Language.Lang" $lang.Lang) -}}
+          {{- with (index . 0) -}}
+            <a href="{{ .RelPermalink }}" hreflang="{{ $lang.Lang }}">{{ $label }}</a>
+          {{- end -}}
+        {{- else -}}
+          {{- if eq $lang.Lang $home.Language.Lang -}}
+            <a href="{{ $home.RelPermalink }}" hreflang="{{ $lang.Lang }}">{{ $label }}</a>
+          {{- else -}}
+            <a href="/{{ $lang.Lang }}/" hreflang="{{ $lang.Lang }}">{{ $label }}</a>
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+</div>

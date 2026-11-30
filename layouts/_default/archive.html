@@ -1,0 +1,6 @@
+{{ define "main" }}
+{{- $posts := where .Site.RegularPages "Section" "posts" -}}
+{{- $isZh := eq .Site.Language.Lang "zh" -}}
+{{- $title := .Title | default (cond $isZh "归档" "Archive") -}}
+{{ partial "post-archive.html" (dict "pages" $posts "title" $title "context" .) }}
+{{ end }}

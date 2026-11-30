@@ -1,0 +1,78 @@
+{{ define "main" }}
+{{- $isZh := eq .Site.Language.Lang "zh" -}}
+{{- $allPosts := sort (where .Site.RegularPages "Section" "posts") "Date" "desc" -}}
+{{- $recentPosts := first 5 $allPosts -}}
+{{- $totalCount := len $allPosts -}}
+{{- $archivePage := .Site.GetPage "archive" -}}
+{{- $archiveURL := cond (ne $archivePage nil) $archivePage.RelPermalink ("posts/" | relLangURL) -}}
+
+<style>
+  .home-about {
+    margin-bottom: 48px;
+  }
+
+  .social-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 18px;
+    font-family: var(--font-sans);
+    font-size: 14px;
+  }
+
+  .social-links a {
+    color: var(--blue);
+    text-decoration: none;
+  }
+
+  .social-links a:hover {
+    color: var(--blue-hover);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .more-link {
+    display: inline-block;
+    margin-top: 22px;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    color: var(--blue);
+    text-decoration: none;
+  }
+
+  .more-link:hover {
+    color: var(--blue-hover);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>
+
+<section class="home-about">
+  {{ with .Site.GetPage "_about" }}
+    {{ .Content }}
+  {{ end }}
+</section>
+
+<section>
+  <h2 class="section-title">{{ if $isZh }}文章{{ else }}Writing{{ end }}</h2>
+
+  <ul class="post-feed">
+    {{ range $recentPosts }}
+    <li class="post-row">
+      <a href="{{ .RelPermalink }}" class="post-row-link">
+        <span class="post-row-title">{{ .Title }}</span>
+        <time class="post-row-date" datetime="{{ .Date.Format "2006-01-02" }}">
+          {{ if $isZh }}{{ .Date.Format "2006-01-02" }}{{ else }}{{ .Date.Format "Jan 2, 2006" }}{{ end }}
+        </time>
+      </a>
+    </li>
+    {{ end }}
+  </ul>
+
+  {{ if gt $totalCount 5 }}
+  <a href="{{ $archiveURL }}" class="more-link">
+    {{ if $isZh }}更多 &rarr;{{ else }}More &rarr;{{ end }}
+  </a>
+  {{ end }}
+</section>
+{{ end }}

@@ -1,0 +1,31 @@
+{{- $pages := .pages -}}
+{{- $ctx := .context -}}
+{{- $isZh := eq $ctx.Site.Language.Lang "zh" -}}
+
+<style>
+  .archive-year-section {
+    margin-bottom: 44px;
+  }
+
+  .archive-year-section:last-child {
+    margin-bottom: 0;
+  }
+</style>
+
+{{ range ($pages.GroupByDate "2006") }}
+<section class="archive-year-section">
+  <h2 class="section-title">{{ .Key }}</h2>
+  <ul class="post-feed">
+    {{ range .Pages.ByDate.Reverse }}
+    <li class="post-row">
+      <a href="{{ .RelPermalink }}" class="post-row-link">
+        <span class="post-row-title">{{ .Title }}</span>
+        <time class="post-row-date" datetime="{{ .Date.Format "2006-01-02" }}">
+          {{ if $isZh }}{{ .Date.Format "2006-01-02" }}{{ else }}{{ .Date.Format "Jan 2, 2006" }}{{ end }}
+        </time>
+      </a>
+    </li>
+    {{ end }}
+  </ul>
+</section>
+{{ end }}
