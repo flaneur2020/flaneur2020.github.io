@@ -21,15 +21,10 @@
   }
 
   .post-content {
-    font-size: 17px;
-    line-height: 1.66;
+    font-size: var(--prose-size);
+    line-height: var(--prose-leading);
+    letter-spacing: var(--prose-tracking);
     color: var(--ink-body);
-  }
-
-  html:lang(zh) .post-content {
-    font-size: 16.5px;
-    line-height: 1.74;
-    letter-spacing: 0.005em;
   }
 
   .post-content > p {
@@ -148,16 +143,6 @@
 
     .post-header {
       margin-bottom: 18px;
-    }
-
-    .post-content {
-      font-size: 16px;
-      line-height: 1.65;
-    }
-
-    html:lang(zh) .post-content {
-      font-size: 15.5px;
-      line-height: 1.72;
     }
 
     .post-content h2 {

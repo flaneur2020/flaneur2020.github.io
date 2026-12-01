@@ -34,6 +34,15 @@
         --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
         --measure: 700px;
+        --prose-size: 17px;
+        --prose-leading: 1.66;
+        --prose-tracking: normal;
+      }
+
+      html:lang(zh) {
+        --prose-size: 16.5px;
+        --prose-leading: 1.74;
+        --prose-tracking: 0.005em;
       }
 
       *,
@@ -53,8 +62,9 @@
         padding: 0;
         min-height: 100vh;
         font-family: var(--font-serif);
-        font-size: 18.5px;
-        line-height: 1.8;
+        font-size: var(--prose-size);
+        line-height: var(--prose-leading);
+        letter-spacing: var(--prose-tracking);
         color: var(--ink-body);
         background: var(--bg);
         font-weight: 400;
@@ -62,14 +72,65 @@
         -moz-osx-font-smoothing: grayscale;
       }
 
-      html:lang(zh) body {
-        line-height: 1.88;
-        letter-spacing: 0.01em;
+      /* ── Thin Top Header Banner (full-width soft phase-in / phase-out) ── */
+      .header-banner {
+        position: relative;
+        width: 100%;
+        height: 185px;
+        overflow: hidden;
+        background-color: var(--bg);
+        pointer-events: none;
+        user-select: none;
+      }
+
+      .header-banner img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        opacity: 0.88;
+        filter: saturate(0.92);
+        animation: banner-phase-in 0.7s ease-out both;
+      }
+
+      .header-banner::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background: linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0) 0%,
+          rgba(255, 255, 255, 0.08) 22%,
+          rgba(255, 255, 255, 0.42) 52%,
+          rgba(255, 255, 255, 0.84) 78%,
+          #ffffff 96%,
+          #ffffff 100%
+        );
+      }
+
+      @keyframes banner-phase-in {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 0.88;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .header-banner img {
+          animation: none;
+        }
       }
 
       /* ── Layout Shell ── */
       .site-header,
       .site-main {
+        position: relative;
+        z-index: 1;
         width: 100%;
       }
 
@@ -82,12 +143,16 @@
       }
 
       .site-header-inner {
-        padding-top: 44px;
+        padding-top: 38px;
         padding-bottom: 12px;
         display: flex;
         align-items: baseline;
         justify-content: space-between;
         gap: 16px;
+      }
+
+      .header-banner + .site-header .site-header-inner {
+        padding-top: 22px;
       }
 
       .site-brand {
@@ -403,8 +468,18 @@
       }
 
       @media (max-width: 640px) {
-        body {
-          font-size: 17px;
+        :root {
+          --prose-size: 16px;
+          --prose-leading: 1.65;
+        }
+
+        html:lang(zh) {
+          --prose-size: 15.5px;
+          --prose-leading: 1.72;
+        }
+
+        .header-banner {
+          height: 128px;
         }
 
         .site-header-inner,
@@ -415,6 +490,10 @@
 
         .site-header-inner {
           padding-top: 28px;
+        }
+
+        .header-banner + .site-header .site-header-inner {
+          padding-top: 14px;
         }
 
         .container {
@@ -437,9 +516,30 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/viz.js/2.1.2/viz.js"></script>
   </head>
   <body>
-    {{ $isZh := eq .Site.Language.Lang "zh" }}
-    {{ $archivePage := .Site.GetPage "archive" }}
-    {{ $archiveURL := cond (ne $archivePage nil) $archivePage.RelPermalink ("posts/" | relLangURL) }}
+    {{- $isZh := eq .Site.Language.Lang "zh" -}}
+    {{- $archivePage := .Site.GetPage "archive" -}}
+    {{- $archiveURL := cond (ne $archivePage nil) $archivePage.RelPermalink ("posts/" | relLangURL) -}}
+
+    {{- $banner := "" -}}
+    {{- if isset .Params "banner" -}}
+      {{- $banner = .Params.banner -}}
+    {{- else if isset .Params "headerbanner" -}}
+      {{- $banner = .Params.headerBanner -}}
+    {{- end -}}
+    {{- $bannerStr := printf "%v" $banner -}}
+    {{- $showBanner := and $banner (ne $bannerStr "") (ne $bannerStr "false") (ne $bannerStr "none") -}}
+    {{- $bannerPos := or .Params.bannerPosition "center" -}}
+
+    {{- if $showBanner }}
+    <div class="header-banner" aria-hidden="true">
+      <img
+        src="{{ $banner | relURL }}"
+        alt=""
+        style="object-position: {{ $bannerPos }};"
+        decoding="async"
+      />
+    </div>
+    {{- end }}
 
     <header class="site-header">
       <div class="site-header-inner">
