@@ -1,0 +1,8 @@
+package exercises
+version = 0.1.0
+authors = "yazhou"
+brief = "Idris 2 exercises"
+readme = ""
+license = "BSD-3-Clause"
+depends = base
+sourcedir = "."

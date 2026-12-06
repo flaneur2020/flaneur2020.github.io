@@ -91,8 +91,6 @@ prev: [[2025 - Index]]
 
 ## Nov
 
-- Learnings
-	- 跨链套利
 - Vibe ideas
 	- naiwa-rs
 	- portifolio analysis TUI
@@ -102,3 +100,17 @@ prev: [[2025 - Index]]
 	- [[Idris2 - theorems]]
 - Writings
 	- [[Reproducing Strata in Rust]]
+
+## Dec
+
+- Vibe ideas
+	- naiwa-rs:
+		- kv cache offload
+		- qwen4 35B A3B
+		- dflash 2
+		- tui dashboard for server（显示 gpu 利用率、cache 长度、draft 命中率等信息）
+	- ssh-agent-keyring （using mygo for gui）
+	- nier music by golang
+	- 塔防游戏
+- Readings
+	- [[A Correctness Approach for Modern Systems Software]]
