@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formal Proof in Lean 4 — Visual Explainer Cards</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-canvas: #ecece9;
+      --card-bg: #ffffff;
+      --ink: #161616;
+      --ink-muted: #5c5c58;
+      --ink-soft: #757570;
+      --accent-blue: #4a6f8a;
+      --accent-blue-dark: #3b5c74;
+      --panel-bg: #f4f4f2;
+      --block-bg: #e2e1dd;
+      --block-border: #222222;
+      --dashed-border: #7a7a75;
+      --bad: #a83226;
+      --good: #2d6a42;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg-canvas);
+      color: var(--ink);
+      font-family: var(--font-serif);
+      padding: 40px 20px 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 36px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Single-frame card container */
+    .card {
+      width: 100%;
+      max-width: 720px;
+      min-height: 900px;
+      background: var(--card-bg);
+      padding: 54px 58px 52px;
+      border-radius: 4px;
+      box-shadow: 0 2px 14px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .card-top {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-family: var(--font-sans);
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      color: var(--ink);
+      margin-bottom: 22px;
+    }
+
+    p.body-text {
+      font-family: var(--font-serif);
+      font-size: 20.5px;
+      line-height: 1.48;
+      color: var(--ink);
+      margin-bottom: 22px;
+    }
+
+    p.body-text strong {
+      font-weight: 700;
+    }
+
+    .term {
+      color: var(--accent-blue);
+      font-weight: 700;
+    }
+
+    code.inline {
+      font-family: var(--font-mono);
+      font-size: 0.8em;
+      background: #f0f0ed;
+      padding: 2px 5px;
+      border-radius: 4px;
+      color: var(--ink);
+    }
+
+    /* Diagram Panels */
+    .panel {
+      background: var(--panel-bg);
+      border-radius: 10px;
+      padding: 16px 20px 18px;
+      margin-bottom: 22px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+
+    .panel-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .panel-status {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .panel-status.bad {
+      color: var(--bad);
+    }
+
+    .panel-status.good {
+      color: var(--good);
+    }
+
+    .rows {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .row-label {
+      width: 92px;
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .row-label.highlight {
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+
+    .track {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .block {
+      height: 29px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 10px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .block.solid {
+      background: var(--block-bg);
+      border: 1.5px solid var(--block-border);
+      color: var(--ink);
+    }
+
+    .block.dashed {
+      background: transparent;
+      border: 1.5px dashed var(--dashed-border);
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .block.blue {
+      background: var(--accent-blue);
+      border: 1.5px solid var(--accent-blue-dark);
+      color: #ffffff;
+    }
+
+    .block.grow {
+      flex: 1;
+    }
+
+    .arrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-soft);
+      flex-shrink: 0;
+    }
+
+    .note-inline {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--accent-blue);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .dotted-bridge {
+      flex: 1;
+      border-bottom: 1.5px dotted var(--ink-soft);
+      height: 1px;
+      margin: 0 4px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      flex-shrink: 0;
+    }
+
+    /* Bottom Takeaway */
+    .card-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-top: 4px;
+    }
+
+    .takeaway {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .takeaway strong {
+      font-weight: 700;
+    }
+
+    @media (max-width: 640px) {
+      .card {
+        padding: 32px 24px;
+        min-height: auto;
+      }
+      h1 {
+        font-size: 30px;
+      }
+      p.body-text,
+      .takeaway {
+        font-size: 18px;
+      }
+      .row-label {
+        width: 72px;
+        font-size: 11px;
+      }
+      .block {
+        font-size: 10.5px;
+        padding: 0 7px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+        gap: 0;
+      }
+      .card {
+        box-shadow: none;
+        border-radius: 0;
+        max-width: none;
+        width: 100%;
+        min-height: 100vh;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CARD 1: PROPOSITIONS AS TYPES -->
+  <article class="card">
+    <div class="card-top">
+      <div class="kicker">1 / 6 · Propositions as Types</div>
+      <h1>Proofs Are Programs</h1>
+      <p class="body-text">
+        In ordinary math, you write a proof in prose and hope a reader catches any mistakes.
+        In Lean, a theorem is a <strong>type</strong>, and its proof is a <strong>program</strong>
+        that produces a value of that type.
+      </p>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-label">Informal Math</span>
+          <span class="panel-status bad">✗ checked by human eyes</span>
+        </div>
+        <div class="rows">
+          <div class="row">
+            <span class="row-label">claim</span>
+            <div class="track">
+              <div class="block solid grow">If P holds and P implies Q, then Q holds</div>
+            </div>
+          </div>
+          <div class="row">
+            <span class="row-label highlight">proof</span>
+            <div class="track">
+              <div class="block dashed grow">"clearly follows by assumption..."</div>
+              <div class="block solid" style="width: 110px;">maybe valid?</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="body-text">
+        This link is called <span class="term">Curry–Howard correspondence</span>.
+        To prove <code class="inline">P → Q</code>, you write a function taking a proof of
+        <code class="inline">P</code> and returning a proof of <code class="inline">Q</code>.
+        If it compiles, the theorem is true.
+      </p>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-label">Lean Type Checker</span>
+          <span class="panel-status good">✓ verified by compiler</span>
+        </div>
+        <div class="rows">
+          <div class="row">
+            <span class="row-label">type</span>
+            <div class="track">
+              <div class="block solid grow">P → (P → Q) → Q</div>
+            </div>
+          </div>
+          <div class="row">
+            <span class="row-label highlight">term</span>
+            <div class="track">
+              <div class="block solid" style="flex: 1.4;">fun hp hpq =&gt; hpq hp</div>
+              <span class="arrow">→</span>
+              <div class="block blue" style="width: 112px;">Q.E.D.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-footer">
+      <div class="takeaway">
+        <strong>The idea:</strong> a valid proof is just a well-typed expression.
+      </div>
+      <div class="takeaway">
+        <strong>Use it:</strong> read <code class="inline">h : P</code> as “<code class="inline">h</code>
+        is a value of type <code class="inline">P</code>”—you can pass it to functions just like data.
+      </div>
+    </div>
+  </article>
+
+  <!-- CARD 2: GOALS & HYPOTHESES -->
+  <article class="card">
+    <div class="card-top">
+      <div class="kicker">2 / 6 · Reading the Infoview</div>
+      <h1>Goals &amp; Hypotheses</h1>
+      <p class="body-text">
+        As you write a proof in Lean, the Infoview shows your current state as a
+        <strong>turnstile</strong> (<code class="inline">⊢</code>). Everything above the line
+        is what you already know; the formula after <code class="inline">⊢</code> is what you still need to prove.
+      </p>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-label">Before Your Step</span>
+          <span class="panel-status bad">✗ goal still open</span>
+        </div>
+        <div class="rows">
+          <div class="row">
+            <span class="row-label">context</span>
+            <div class="track">
+              <div class="block solid" style="flex: 1;">hp : P</div>
+              <div class="block solid" style="flex: 1.3;">hpq : P → Q</div>
+            </div>
+          </div>
+          <div class="row">
+            <span class="row-label highlight">goal ⊢</span>
+            <div class="track">
+              <div class="block dashed grow">⊢ Q  (need a proof of Q)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="body-text">
+        Instead of jumping straight to <code class="inline">Q</code>, you can work backwards.
+        Running <span class="term">apply hpq</span> tells Lean: “I have a rule <code class="inline">P → Q</code>,
+        so it suffices to prove <code class="inline">P</code>.” The goal shrinks to match what you already have.
+      </p>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-label">After apply hpq</span>
+          <span class="panel-status good">✓ matches hypothesis</span>
+        </div>
+        <div class="rows">
+          <div class="row">
+            <span class="row-label">context</span>
+            <div class="track">
+              <div class="block blue" style="flex: 1;">hp : P</div>
+              <div class="block solid" style="flex: 1.3;">hpq : P → Q</div>
+            </div>
+          </div>
+          <div class="row">
+            <span class="row-label highlight">goal ⊢</span>
+            <div class="track">
+              <div class="block solid" style="flex: 1;">⊢ P</div>
+              <span class="arrow">→</span>
+              <div class="block blue" style="flex: 1;">exact hp</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-footer">
+      <div class="takeaway">
+        <strong>The idea:</strong> prove backwards from the goal, or forwards from your hypotheses.
+      </div>
+      <div class="takeaway">
+        <strong>Use it:</strong> watch the Infoview after every line—if your goal is
+        <code class="inline">⊢ A → B</code>, use <code class="inline">intro h</code> to move <code class="inline">A</code> up into context.
+      </div>
+    </div>
+  </article>
+
+  <!-- CARD 3: TACTIC MODE -->
+  <article class="card">
+    <div class="card-top">
+      <div class="kicker">3 / 6 · Building Proofs</div>
+      <h1>Tactic Mode</h1>
+      <p class="body-text">
+        Writing a full proof term in one expression works for tiny lemmas, but quickly becomes
+        unreadable. <strong>Real theorems have dozens of steps</strong> and nested cases.
+      </p>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-label">Raw Proof Term</span>
+          <span class="panel-status bad">✗ hard to write &amp; read</span>
+        </div>
+        <div class="rows">
+          <div class="row">
+            <span class="row-label">one-liner</span>
+            <div class="track">
+              <div class="block solid grow">fun h =&gt; And.intro h.2 (Or.inl h.1)</div>
+            </div>
+          </div>
+          <div class="row">
+            <span class="row-label highlight">reader</span>
+            <div class="track">
+              <div class="block dashed grow">must mentally track every sub-goal</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="body-text">
+        Start a block with <code class="inline">by</code> to enter <span class="term">tactic mode</span>.
+        Tactics are commands that split, simplify, and close goals one piece at a time—while
+        compiling down to the exact same proof term underneath.
+      </p>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-label">Tactic Mode (by ...)</span>
+          <span class="panel-status good">✓ solved step by step</span>
+        </div>
+        <div class="rows">
+          <div class="row">
+            <span class="row-label">step 1</span>
+            <div class="track">
+              <div class="block solid" style="width: 120px;">⊢ P ∧ Q</div>
+              <span class="arrow">→</span>
+              <div class="block blue" style="flex: 1;">constructor</div>
+              <span class="note-inline">splits into 2 goals</span>
+            </div>
+          </div>
+          <div class="row">
+            <span class="row-label">goal 1</span>
+            <div class="track">
+              <div class="block dashed" style="width: 120px;">⊢ P</div>
+              <span class="arrow">→</span>
+              <div class="block blue" style="flex: 1;">exact hp</div>
+            </div>
+          </div>
+          <div class="row">
+            <span class="row-label">goal 2</span>
+            <div class="track">
+              <div class="block dashed" style="width: 120px;">⊢ Q</div>
+              <span class="arrow">→</span>
+              <div class="block blue" style="flex: 1;">exact hq</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-footer">
+      <div class="takeaway">
+        <strong>The idea:</strong> tactics are an interactive script that builds the proof term for you.
+      </div>
+      <div class="takeaway">
+        <strong>Use it:</strong> use <code class="inline">constructor</code> to split <code class="inline">∧</code>
+        or <code class="inline">↔</code>, <code class="inline">cases</code> to unpack <code class="inline">∨</code>,
+        and <code class="inline">·</code> bullets to focus each subgoal.
+      </div>
+    </div>
+  </article>
+
+  <!-- CARD 4: REWRITING WITH RW -->
+  <article class="card">
+    <div class="card-top">
+      <div class="kicker">4 / 6 · Equational Reasoning</div>
+      <h1>Rewriting with rw</h1>
+      <p class="body-text">
+        Half of formal math is substituting equals for equals. Even when you know
+        <code class="inline">a = c</code>, Lean won’t automatically treat <code class="inline">a + b</code>
+        and <code class="inline">c + b</code> as identical—<strong>syntactically, they look different</strong>.
+      </p>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-label">Without Rewriting</span>
+          <span class="panel-status bad">✗ rfl fails on different syntax</span>
+        </div>
+        <div class="rows">
+          <div class="row">
+            <span class="row-label">given</span>
+            <div class="track">
+              <div class="block solid" style="width: 130px;">h : a = c</div>
+            </div>
+          </div>
+          <div class="row">
+            <span class="row-label highlight">goal ⊢</span>
+            <div class="track">
+              <div class="block solid" style="flex: 1;">a + b</div>
+              <span class="arrow">=</span>
+              <div class="block solid" style="flex: 1;">c + b</div>
+              <div class="block dashed" style="width: 110px;">rfl ✗</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="body-text">
+        The <span class="term">rw [h]</span> tactic searches the goal for the left side of
+        <code class="inline">h</code> and replaces it with the right side. Once both sides
+        match, <code class="inline">rfl</code> (reflexivity) closes the equality.
+      </p>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-label">With rw [h]</span>
+          <span class="panel-status good">✓ sides match, closed!</span>
+        </div>
+        <div class="rows">
+          <div class="row">
+            <span class="row-label">rw [h]</span>
+            <div class="track">
+              <div class="block blue" style="flex: 1;">c + b</div>
+              <span class="arrow">=</span>
+              <div class="block solid" style="flex: 1;">c + b</div>
+              <div class="block blue" style="width: 110px;">rfl ✓</div>
+            </div>
+          </div>
+          <div class="row">
+            <span class="row-label">reverse</span>
+            <div class="track">
+              <div class="block dashed grow">rw [← h]  replaces right side with left side</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-footer">
+      <div class="takeaway">
+        <strong>The idea:</strong> <code class="inline">rw</code> turns equalities into find-and-replace steps.
+      </div>
+      <div class="takeaway">
+        <strong>Use it:</strong> chain multiple rewrites in one line with
+        <code class="inline">rw [h1, h2]</code>, or use <code class="inline">rw [h] at h2</code>
+        to rewrite inside another hypothesis.
+      </div>
+    </div>
+  </article>
+
+  <!-- CARD 5: INDUCTION -->
+  <article class="card">
+    <div class="card-top">
+      <div class="kicker">5 / 6 · Proving for All</div>
+      <h1>Induction</h1>
+      <p class="body-text">
+        A statement like <code class="inline">∀ n : ℕ, 0 + n = n + 0</code> makes a claim about
+        <strong>infinitely many numbers</strong>. You can’t test them one by one—a finite proof
+        needs a way to cover every number at once.
+      </p>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-label">Testing Cases</span>
+          <span class="panel-status bad">✗ infinitely many left</span>
+        </div>
+        <div class="rows">
+          <div class="row">
+            <span class="row-label">n = 0, 1, 2</span>
+            <div class="track">
+              <div class="block solid" style="width: 68px;">P 0 ✓</div>
+              <div class="block solid" style="width: 68px;">P 1 ✓</div>
+              <div class="block solid" style="width: 68px;">P 2 ✓</div>
+              <div class="block dashed grow">P 3, P 4, ... ∞</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="body-text">
+        Natural numbers in Lean are built from <code class="inline">0</code> and <code class="inline">n + 1</code>.
+        With <span class="term">induction n</span>, you only prove two finite subgoals: the base case
+        <code class="inline">0</code>, and the step from <code class="inline">n</code> to <code class="inline">n + 1</code>.
+      </p>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-label">With induction n</span>
+          <span class="panel-status good">✓ covers all ℕ in 2 steps</span>
+        </div>
+        <div class="rows">
+          <div class="row">
+            <span class="row-label">case zero</span>
+            <div class="track">
+              <div class="block blue" style="width: 110px;">⊢ P 0</div>
+              <span class="note-inline">base case</span>
+            </div>
+          </div>
+          <div class="row">
+            <span class="row-label highlight">case succ</span>
+            <div class="track">
+              <div class="block solid" style="flex: 1;">assume ih : P n</div>
+              <span class="arrow">→</span>
+              <div class="block blue" style="flex: 1;">prove ⊢ P (n + 1)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-footer">
+      <div class="takeaway">
+        <strong>The idea:</strong> prove the start, then prove each domino knocks down the next.
+      </div>
+      <div class="takeaway">
+        <strong>Use it:</strong> write <code class="inline">induction n with | zero =&gt; ... | succ n ih =&gt; ...</code>—the
+        same pattern works for lists (<code class="inline">[]</code> and <code class="inline">x :: xs</code>) and trees.
+      </div>
+    </div>
+  </article>
+
+  <!-- CARD 6: THE SMALL KERNEL -->
+  <article class="card">
+    <div class="card-top">
+      <div class="kicker">6 / 6 · Trust &amp; Verification</div>
+      <h1>The Small Kernel</h1>
+      <p class="body-text">
+        Lean has powerful automation—<code class="inline">simp</code>, <code class="inline">omega</code>,
+        even AI theorem provers—that search through thousands of rules.
+        <strong>What if a tactic or AI tool has a bug?</strong>
+      </p>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-label">Unchecked Automation</span>
+          <span class="panel-status bad">✗ must trust the whole solver</span>
+        </div>
+        <div class="rows">
+          <div class="row">
+            <span class="row-label">solver</span>
+            <div class="track">
+              <div class="block solid grow">complex tactic / SAT / AI search</div>
+              <span class="arrow">→</span>
+              <div class="block dashed" style="width: 118px;">"trust me"</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="body-text">
+        Lean separates <strong>finding</strong> a proof from <strong>checking</strong> it.
+        Every tactic—no matter how clever—must emit a raw proof term, which is verified
+        by a <span class="term">tiny, auditable kernel</span> that only knows basic type rules.
+      </p>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-label">Lean Architecture</span>
+          <span class="panel-status good">✓ only the kernel is trusted</span>
+        </div>
+        <div class="rows">
+          <div class="row">
+            <span class="row-label">search</span>
+            <div class="track">
+              <div class="block dashed grow">tactics / simp / omega / AI</div>
+              <span class="arrow">→</span>
+              <div class="block solid" style="width: 112px;">proof term</div>
+            </div>
+          </div>
+          <div class="row">
+            <span class="row-label highlight">verify</span>
+            <div class="track">
+              <div class="dot"></div>
+              <div class="dotted-bridge"></div>
+              <div class="block blue" style="width: 145px;">tiny kernel</div>
+              <span class="arrow">→</span>
+              <div class="block solid" style="width: 78px;">valid ✓</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-footer">
+      <div class="takeaway">
+        <strong>The idea:</strong> proof search can be arbitrarily wild; proof checking stays dead simple.
+      </div>
+      <div class="takeaway">
+        <strong>Use it:</strong> lean on <code class="inline">simp</code>, <code class="inline">aesop</code>,
+        and <code class="inline">omega</code> freely—and check <code class="inline">#print axioms my_thm</code>
+        to confirm no <code class="inline">sorry</code> slipped in.
+      </div>
+    </div>
+  </article>
+
+</body>
+</html>

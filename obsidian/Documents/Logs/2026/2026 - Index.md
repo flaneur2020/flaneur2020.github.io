@@ -107,10 +107,15 @@ prev: [[2025 - Index]]
 	- naiwa-rs:
 		- kv cache offload
 		- qwen4 35B A3B
+		- IQ3_XXS
 		- dflash 2
-		- tui dashboard for server（显示 gpu 利用率、cache 长度、draft 命中率等信息）
+		- tui dashboard for server
 	- ssh-agent-keyring （using mygo for gui）
 	- nier music by golang
-	- 塔防游戏
+	- picture to playable 3d models
+- Cards
+	- [[groundkv]]
+	- [[lean]]
 - Readings
 	- [[A Correctness Approach for Modern Systems Software]]
+	- [[Inference Routing]]
