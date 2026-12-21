@@ -111,8 +111,8 @@ prev: [[2025 - Index]]
 		- dflash 2
 		- tui dashboard for server
 	- ssh-agent-keyring （using mygo for gui）
-	- nier music by golang
-	- picture to playable 3d models
+	- playable 3d models
+	- 有打击感的战斗画面
 - Cards
 	- [[groundkv]]
 	- [[lean]]

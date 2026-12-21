@@ -8,9 +8,23 @@ exercises/leetcode/bin/*
 .vim/
 logseq/logseq/bak/
 logseq/logseq/.recycle/
-obsidian/Documents/.Trash/*
 public/
 resources/_gen/
-obsidian/Documents/.obsidian/
-obsidian/Documents/.*
+
+# --- Obsidian (vault: obsidian/Documents) ---
+# 每台设备各自的状态文件，同步到别的设备只会制造冲突
+obsidian/Documents/.obsidian/workspace
 obsidian/Documents/.obsidian/workspace.json
+obsidian/Documents/.obsidian/workspace-mobile.json
+obsidian/.obsidian/workspace
+obsidian/.obsidian/workspace.json
+# 插件私有配置（可能含 token）与缓存
+obsidian/Documents/.obsidian/plugins/*/data.json
+obsidian/Documents/.obsidian/plugins/*/cache
+obsidian/Documents/.obsidian/cache
+# 回收站与系统垃圾文件
+obsidian/Documents/.Trash/
+obsidian/.obsidian/.Trash/
+**/.Trash/
+.DS_Store
+Thumbs.db
