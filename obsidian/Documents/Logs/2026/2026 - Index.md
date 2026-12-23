@@ -111,8 +111,7 @@ prev: [[2025 - Index]]
 		- dflash 2
 		- tui dashboard for server
 	- ssh-agent-keyring （using mygo for gui）
-	- playable 3d models
-	- 有打击感的战斗画面
+	- 3D Models that walks
 - Cards
 	- [[groundkv]]
 	- [[lean]]
