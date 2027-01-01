@@ -11,6 +11,16 @@
 ```
 "i need an anime shader for this character. - add parallax to the eyes - the kajiya hair highlight looks weird, and a single layer isn't enough - can't tell if the skin is using a ramp at all - the toon shading still needs a lot more work - expose a parameter for the hair highlight offset, move it down a bit, and make the highlight itself a little wider"
 ```
+
+```
+参考 ~/Downloads/gemini_generated_video_32ca6831.mp4 视频，使用 tripo mcp 生成 3d 模型，参考 3d
+  character skill，先 remesh 后拆部件、后
+  uv。请注意将部件分别进行模型生成，拆分人体+内衣、上衣、领巾、裙子为单独部件，然后通过 blender
+  进行组装，最终拼装成品需要验证和参考视频完全一致。
+增加脚本，通过算法比较渲染图和参考图剪影的差异，比较 16 个角度的差异.，逐
+  角度计算 IoU、Dice、边界 Chamfer 距离与 HD95 并生成 16 角度差异热力图
+```
+
 ## Worklogs
 
 - 对头发和衣物使用 NeDO、XPBD 布料模拟算法
