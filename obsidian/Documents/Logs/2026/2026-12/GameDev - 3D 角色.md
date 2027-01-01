@@ -6,6 +6,11 @@
 ```
 
 ・A 360-degree video is a must ・Patiently point out one thing you don’t like at a time ・Match the lines rather than overlaying them ・Use Bézier curves
+
+
+```
+"i need an anime shader for this character. - add parallax to the eyes - the kajiya hair highlight looks weird, and a single layer isn't enough - can't tell if the skin is using a ramp at all - the toon shading still needs a lot more work - expose a parameter for the hair highlight offset, move it down a bit, and make the highlight itself a little wider"
+```
 ## Worklogs
 
 - 对头发和衣物使用 NeDO、XPBD 布料模拟算法
